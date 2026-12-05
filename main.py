@@ -576,15 +576,16 @@ def scene_hormuz(x, y, w, h):
         polyfill([(bx, by), (bx + bw, by), (bx + bw - 6, by + 8), (bx + 6, by + 8)], (8, 10, 18))
         fill(bx + int(bw * 0.55), by - 12, 10, 12, (8, 10, 18))
         fill(bx + int(bw * 0.55) + 3, by - 18, 3, 6, (8, 10, 18))
-    # explosions
+    # explosions, star scaled to the scene (old ±16px star poked past the
+    # scene top at the new 34px scene height).
     for ex in (0.20, 0.50, 0.79):
         exx = x + int(w * ex)
         eyy = y + int(h * 0.44)
-        polyfill([(exx, eyy - 16), (exx + 6, eyy - 4), (exx + 16, eyy - 8),
-                  (exx + 8, eyy + 2), (exx + 12, eyy + 12), (exx, eyy + 6),
-                  (exx - 12, eyy + 12), (exx - 8, eyy + 2), (exx - 16, eyy - 8),
-                  (exx - 6, eyy - 4)], (242, 150, 40))
-        circle(exx, eyy, 5, (250, 210, 90))
+        polyfill([(exx, eyy - 12), (exx + 5, eyy - 3), (exx + 12, eyy - 6),
+                  (exx + 6, eyy + 2), (exx + 9, eyy + 9), (exx, eyy + 5),
+                  (exx - 9, eyy + 9), (exx - 6, eyy + 2), (exx - 12, eyy - 6),
+                  (exx - 5, eyy - 3)], (242, 150, 40))
+        circle(exx, eyy, 4, (250, 210, 90))
 
 
 def scene_kospi(x, y, w, h):
@@ -604,8 +605,8 @@ def scene_kospi(x, y, w, h):
             line(prev[0], prev[1] + 1, px, py + 1, RED)
         circle(px, py, 3, RED)
         prev = (px, py)
-    txt(SANSB, 10, x + 6, y + 15, "5,682", RED)
-    txt(SANSB, 10, x + w - 36, y + h - 6, "5,241", RED)
+    txt(SANSB, 10, x + w - 6, y + 13, "5,682", RED, 'r')
+    txt(SANSB, 10, x + w - 6, y + h - 12, "5,241", RED, 'r')
     txt(SANSB, 9, x + 6, y + h - 6, "OPEN 5,619", SOFT)
 
 
@@ -622,7 +623,7 @@ def scene_openai(x, y, w, h):
         if prev:
             line(prev[0], prev[1], px, py, (240, 80, 70))
         prev = (px, py)
-    txt(SANSB, 10, x + int(w * 0.14), y + int(h * 0.24), "$50bn", (240, 220, 180))
+    txt(SANSB, 10, x + int(w * 0.68), y + 15, "$50bn", (240, 220, 180))
     # desk + figure silhouette
     fill(x, y + int(h * 0.78), w, int(h * 0.22), (14, 16, 28))
     circle(x + int(w * 0.50), y + int(h * 0.74), 6, (200, 190, 170))
@@ -658,18 +659,20 @@ def scene_rbi(x, y, w, h):
 
 def scene_jobs(x, y, w, h):
     fill(x, y, w, h, (240, 238, 230))
-    # bars: Oct +144 green up, Nov -6 red down
-    base = y + int(h * 0.55)
+    # bars: Oct +144 green up, Nov -6 red down. Axis at 0.58h; all three
+    # labels share one baseline below it (y+h-2) so none is struck by
+    # the axis line -- old layout put "-6k"/"OCT"/"NOV" on the axis.
+    base = y + int(h * 0.58)
     bw = int(w * 0.20)
     bx1 = x + int(w * 0.20)
     bx2 = x + int(w * 0.58)
-    fill(bx1, base - int(h * 0.34), bw, int(h * 0.34), GREEN)
+    fill(bx1, base - int(h * 0.28), bw, int(h * 0.28), GREEN)
     fill(bx2, base, bw, int(h * 0.10), RED)
     hline(bx1 - 8, base, int(w * 0.72), INK, 2)
-    txt(SANSB, 10, bx1 + bw // 2, base - int(h * 0.34) - 5, "+144k", GREEN, 'c')
-    txt(SANSB, 10, bx2 + bw // 2, base + int(h * 0.10) + 13, "-6k", RED, 'c')
-    txt(SANSB, 9, bx1 + bw // 2, y + h - 4, "OCT", SOFT, 'c')
-    txt(SANSB, 9, bx2 + bw // 2, y + h - 4, "NOV", SOFT, 'c')
+    txt(SANSB, 10, bx1 + bw + 4, base - 5, "+144k", GREEN)
+    txt(SANSB, 10, bx2 + bw + 4, y + h - 2, "-6k", RED)
+    txt(SANSB, 9, bx1 + bw // 2, y + h - 2, "OCT", SOFT, 'c')
+    txt(SANSB, 9, bx2 + bw // 2, y + h - 2, "NOV", SOFT, 'c')
     # factory silhouette top-right
     fx = x + int(w * 0.78)
     fill(fx, y + int(h * 0.30), 4, int(h * 0.25), (90, 90, 96))
@@ -679,10 +682,12 @@ def scene_jobs(x, y, w, h):
 
 def scene_sarov(x, y, w, h):
     _sky(x, y, w, h, (14, 18, 32), (60, 50, 60))
-    # explosion glow
+    # explosion glow, radii scaled to the scene so it cannot bleed past
+    # the scene rect onto the kicker line (old r=26 bled 8px over it).
     gx = x + int(w * 0.62)
     gy = y + int(h * 0.55)
-    for r, c in ((26, (120, 60, 30)), (18, (200, 100, 40)), (10, (250, 190, 80))):
+    for r, c in ((int(h * 0.33), (120, 60, 30)), (int(h * 0.23), (200, 100, 40)),
+                 (int(h * 0.13), (250, 190, 80))):
         circle(gx, gy, r, c)
     # pines
     for tx in (0.08, 0.20, 0.86):
@@ -734,12 +739,13 @@ def scene_gonzalez(x, y, w, h):
     fill(x + int(w * 0.06), fy, int(w * 0.30), 5, (250, 200, 40))
     fill(x + int(w * 0.06), fy + 5, int(w * 0.30), 5, (30, 80, 180))
     fill(x + int(w * 0.06), fy + 10, int(w * 0.30), 5, (200, 40, 40))
-    # crowd
+    # crowd, compressed to stay inside the scene (old rows bled past the
+    # scene bottom onto the kicker line).
     for i in range(14):
         cx = x + int(w * (0.06 + i * 0.065))
-        cy = y + int(h * (0.80 + (i % 3) * 0.05))
-        circle(cx, cy, 4, (30, 30, 40))
-        fill(cx - 4, cy + 4, 8, 8, (30 + (i * 13) % 90, 40 + (i * 29) % 80, 90))
+        cy = y + int(h * (0.68 + (i % 3) * 0.04))
+        circle(cx, cy, 3, (30, 30, 40))
+        fill(cx - 3, cy + 3, 6, 4, (30 + (i * 13) % 90, 40 + (i * 29) % 80, 90))
     # plane tail
     polyfill([(x + int(w * 0.86), y + int(h * 0.30)), (x + int(w * 0.98), y + int(h * 0.30)),
               (x + int(w * 0.94), y + int(h * 0.52)), (x + int(w * 0.86), y + int(h * 0.52))],
@@ -757,9 +763,9 @@ def scene_forthood(x, y, w, h):
         fill(fx, fy + i * (fh // 7), fw, fh // 7 + 1,
              (178, 34, 52) if i % 2 == 0 else (245, 245, 240))
     fill(fx, fy, fw // 2, (fh // 7) * 4, (28, 48, 100))
-    for r in range(3):
+    for r in range(2):
         for c in range(4):
-            circle(fx + 5 + c * 11, fy + 5 + r * 8, 1, (245, 245, 240))
+            circle(fx + 4 + c * 8, fy + 1 + r * 3, 1, (245, 245, 240))
     # courthouse columns
     cx = x + int(w * 0.62)
     for i in range(3):
@@ -767,19 +773,20 @@ def scene_forthood(x, y, w, h):
         fill(colx, y + int(h * 0.52), 8, int(h * 0.34), (200, 196, 184))
         fill(colx - 3, y + int(h * 0.48), 14, 5, (200, 196, 184))
     fill(cx - 8, y + int(h * 0.44), int(w * 0.40), 6, (170, 164, 150))
-    fill(cx - 8, y + int(h * 0.86), int(w * 0.40), 6, (170, 164, 150))
+    fill(cx - 8, y + int(h * 0.82), int(w * 0.40), 5, (170, 164, 150))
 
 
 def scene_gaza(x, y, w, h):
     _sky(x, y, w, h, (60, 66, 78), (110, 110, 118))
-    # storm clouds
-    for cx, cy, cr in ((0.22, 0.16, 16), (0.45, 0.10, 20), (0.72, 0.18, 15)):
+    # storm clouds, sized to stay inside the scene (old r=16-20 bled
+    # 16px past the scene top into the card row above).
+    for cx, cy, cr in ((0.22, 0.30, 8), (0.45, 0.32, 9), (0.72, 0.30, 8)):
         circle(x + int(w * cx), y + int(h * cy), cr, (52, 56, 66))
         circle(x + int(w * cx) + cr, y + int(h * cy) + 4, cr - 4, (52, 56, 66))
-    # rain
+    # rain, clamped so no drop crosses the scene bottom
     for i in range(26):
         rx = x + (i * 37) % w
-        ry = y + int(h * 0.28) + (i * 23) % int(h * 0.5)
+        ry = y + int(h * 0.28) + (i * 23) % int(h * 0.30)
         line(rx, ry, rx - 3, ry + 12, (180, 190, 205))
     # tents
     for tx, tw in ((0.06, 0.26), (0.36, 0.26), (0.66, 0.26)):
@@ -792,30 +799,32 @@ def scene_gaza(x, y, w, h):
                   (bx + bw // 2 + 6, by)], (90, 80, 70))
         line(bx + bw // 2, by - int(h * 0.26), bx + bw // 2, by - int(h * 0.26) - 8, (60, 60, 70))
     # puddle
-    fill(x + int(w * 0.10), y + int(h * 0.92), int(w * 0.80), 4, (90, 120, 150))
+    fill(x + int(w * 0.10), y + int(h * 0.90), int(w * 0.80), 3, (90, 120, 150))
 
 
 def scene_chess(x, y, w, h):
-    # board, top-down, slightly cropped
-    sq = w // 8
-    bx = x
-    by = y
+    # board, top-down, full scene height (old h//8 rows left a 6px paper
+    # band at the bottom) and pieces sized to the 30px scene so none
+    # bleeds past the scene rect.
+    rh = h / 8
     for r in range(8):
         for c in range(8):
             col = (240, 232, 214) if (r + c) % 2 == 0 else (60, 48, 40)
-            fill(bx + c * sq, by + r * (h // 8), sq, h // 8, col)
-    # pieces: white king + queen, black king
+            x0 = int(x + c * w / 8)
+            x1 = int(x + (c + 1) * w / 8)
+            y0 = int(y + r * rh)
+            y1 = int(y + (r + 1) * rh)
+            fill(x0, y0, x1 - x0, y1 - y0, col)
+    # pieces: white king + queen, black king + queen
     def piece(cx, cy, col, crown):
-        circle(cx, cy, max(5, sq // 3), col)
-        circle(cx, cy - max(4, sq // 4), max(3, sq // 5), col)
+        circle(cx, cy, 5, col)
+        circle(cx, cy - 4, 3, col)
         if crown:
-            polyfill([(cx - 5, cy - max(4, sq // 4) - 4), (cx - 2, cy - max(4, sq // 4) - 10),
-                      (cx, cy - max(4, sq // 4) - 4), (cx + 2, cy - max(4, sq // 4) - 10),
-                      (cx + 5, cy - max(4, sq // 4) - 4)], col)
-    piece(bx + 3 * sq + sq // 2, by + 6 * (h // 8) + (h // 16), (250, 248, 240), True)
-    piece(bx + 4 * sq + sq // 2, by + 1 * (h // 8) + (h // 16), (20, 16, 14), True)
-    piece(bx + 5 * sq + sq // 2, by + 5 * (h // 8) + (h // 16), (250, 248, 240), False)
-    piece(bx + 2 * sq + sq // 2, by + 2 * (h // 8) + (h // 16), (20, 16, 14), False)
+            polyfill([(cx - 2, cy - 5), (cx, cy - 8), (cx + 2, cy - 5)], col)
+    piece(int(x + 3.5 * w / 8), int(y + 6.5 * rh), (250, 248, 240), True)
+    piece(int(x + 4.5 * w / 8), int(y + 2.5 * rh), (20, 16, 14), True)
+    piece(int(x + 5.5 * w / 8), int(y + 5.5 * rh), (250, 248, 240), False)
+    piece(int(x + 2.5 * w / 8), int(y + 3.5 * rh), (20, 16, 14), False)
 
 
 def scene_football(x, y, w, h):
@@ -823,14 +832,13 @@ def scene_football(x, y, w, h):
     _sky(x, y, w, h, (16, 26, 48), (40, 60, 90))
     for lx in (0.08, 0.86):
         fill(x + int(w * lx), y + int(h * 0.10), 4, int(h * 0.34), (200, 200, 210))
-        circle(x + int(w * lx) + 2, y + int(h * 0.10), 6, (255, 250, 220))
-        circle(x + int(w * lx) + 2, y + int(h * 0.10), 10, (255, 250, 220))
+        circle(x + int(w * lx) + 2, y + int(h * 0.20), 5, (255, 250, 220))
     # pitch
     fill(x, y + int(h * 0.52), w, int(h * 0.48), (38, 120, 60))
     for i in range(5):
         fill(x, y + int(h * (0.52 + i * 0.096)), w, int(h * 0.048), (44, 132, 68))
     line(x + int(w * 0.50), y + int(h * 0.52), x + int(w * 0.50), y + h, (245, 245, 240))
-    circle(x + int(w * 0.50), y + int(h * 0.76), 12, (245, 245, 240), filled=False)
+    circle(x + int(w * 0.50), y + int(h * 0.73), 7, (245, 245, 240), filled=False)
     # ball
     circle(x + int(w * 0.50), y + int(h * 0.70), 6, (250, 250, 245))
     circle(x + int(w * 0.50), y + int(h * 0.70), 2, INK)
@@ -1035,6 +1043,20 @@ PINS = [(0.52, 0.14, 1), (0.60, 0.24, 2), (0.85, 0.16, 3), (0.68, 0.28, 5),
         (0.80, 0.32, 46)]
 
 
+def trunc_ell(font, px, s, maxw):
+    """Return s if it fits maxw, else s cut + '…' so the RESULT fits maxw.
+
+    (Old _trunc cut to maxw and callers appended '…' after, so the
+    ellipsis itself overflowed into the next column -- ALSO rows 34/36/44.)
+    """
+    if tw(font, px, s) <= maxw:
+        return s
+    ell = tw(font, px, '…')
+    while s and tw(font, px, s) + ell > maxw:
+        s = s[:-1]
+    return s + '…'
+
+
 def _trunc(font, px, s, maxw):
     while tw(font, px, s) > maxw and len(s) > 4:
         s = s[:-1]
@@ -1045,34 +1067,37 @@ def hero_card(x, y, w, h, hd, big=False):
     x, y, w, h = int(x), int(y), int(w), int(h)
     fill(x, y, w, h, PAPER)
     rect(x, y, w, h, RULE, 1)
-    sh = 44 if big else 38
+    # Fixed baseline ladder, every gap measured from real font metrics
+    # (cap ~7px at 10px, ~11px at 15px, descender ~2-3px). Nothing shares
+    # a line: scene | kicker | title | body x2 | WHY | source, each on its
+    # own baseline with >=2px clear ink gap. Old code put WHY at
+    # body_end+2 while source sat at y+h-6, so WHY landed 1-2px BELOW the
+    # source baseline in all 13 heroes -- two 10px texts on one line.
+    # The scene had to shrink (44/38 -> 34/30) to pay for the extra line.
+    if big:
+        sh, kb, tb, b1, b2, wb = 34, 45, 63, 77, 89, 101
+        tsz = 15
+    else:
+        sh, kb, tb, b1, b2, wb = 30, 41, 56, 70, 82, 93
+        tsz = 12
     hd['scene'](x + 1, y + 1, w - 2, sh)
-    kb = y + sh + 12
     kick = f"{hd['n']} \u00b7 {hd['place']} \u00b7 {hd['region']} \u00b7 {hd['field']}"
-    txt(SANSB, 10, x + 6, kb, kick, RED)
+    txt(SANSB, 10, x + 6, y + kb, kick, RED)
     bw = tw(SANSB, 9, hd['badge']) + 10
     stw = tw(SANSB, 10, hd['status'])
     if tw(SANSB, 10, kick) + 6 + stw + bw + 16 <= w - 12:
         stcol = DARKRED if hd['status'] == 'CLAIM' else NAVY
-        txt(SANSB, 10, x + 6 + tw(SANSB, 10, kick) + 6, kb, hd['status'], stcol)
-    fill(x + w - bw - 5, kb - 10, bw, 12, RED)
-    txt(SANSB, 9, x + w - bw - 5 + bw / 2, kb, hd['badge'], WHITE, 'c')
-    tsz = 15 if big else 12
-    title = _trunc(SERIFB, tsz, hd['title'], w - 12)
-    if title != hd['title']:
-        title = _trunc(SERIFB, tsz, hd['title'][:-1], w - 12) + "\u2026"
-    hb = kb + tsz + 4
-    txt(SERIFB, tsz, x + 6, hb, title, INK)
+        txt(SANSB, 10, x + 6 + tw(SANSB, 10, kick) + 6, y + kb, hd['status'], stcol)
+    fill(x + w - bw - 5, y + kb - 8, bw, 10, RED)
+    txt(SANSB, 9, x + w - bw - 5 + bw / 2, y + kb, hd['badge'], WHITE, 'c')
+    title = trunc_ell(SERIFB, tsz, hd['title'], w - 12)
+    txt(SERIFB, tsz, x + 6, y + tb, title, INK)
     bsz = 10
-    by = hb + bsz + 3
-    for ln in wrap(SANS, bsz, hd['body'], w - 12)[:2]:
-        txt(SANS, bsz, x + 6, by, ln, INK)
-        by += bsz + 2
-    srcw = tw(SANS, 10, hd['src'])
-    why = _trunc(SANS, 10, hd['why'], w - 12 - srcw - 10)
-    if why != hd['why']:
-        why = _trunc(SANS, 10, hd['why'][:-1], w - 12 - srcw - 10) + "\u2026"
-    txt(SANS, 10, x + 6, by + 2, why, NAVY)
+    lines = wrap(SANS, bsz, hd['body'], w - 12)[:2]
+    for i, ln in enumerate(lines):
+        txt(SANS, bsz, x + 6, y + (b1 if i == 0 else b2), ln, INK)
+    why = trunc_ell(SANS, 10, hd['why'], w - 12)
+    txt(SANS, 10, x + 6, y + wb, why, NAVY)
     txt(SANS, 10, x + w - 6, y + h - 6, hd['src'], SOFT, 'r')
 
 
@@ -1123,7 +1148,7 @@ def main():
         if i:
             vline(cx, sy + 5, sh2 - 10, (90, 100, 140), 1)
     # ---- UTC timeline ----
-    ty = 172
+    ty = 170
     txt(SANSB, 10, M, ty, "UTC", RED)
     tx = M + 26
     for t, s in TIMELINE:
@@ -1151,20 +1176,23 @@ def main():
     # ---- map + checks ----
     my = hy + 4
     draw_map(M, my, 620, 82, PINS)
-    txt(SANSB, 9, M + 4, my + 11, "THE WORLD \u00b7 PINS MATCH STORY NUMBERS", LTXT)
+    # Map title at the BOTTOM: the old top position shared its band with
+    # pins 1/3/7/12 (centres on the title baseline) and pin 10 sat 1px
+    # below the title glyphs. Bottom band is empty of pins and land.
+    txt(SANSB, 9, M + 4, my + 79, "THE WORLD \u00b7 PINS MATCH STORY NUMBERS", LTXT)
     bx = M + 636
     bw = W - M - bx
-    fill(bx, my, bw, 39, PAPER)
-    rect(bx, my, bw, 39, RULE, 1)
+    fill(bx, my, bw, 40, PAPER)
+    rect(bx, my, bw, 40, RULE, 1)
     txt(SANSB, 10, bx + 6, my + 13, "DATE CHECK", DARKRED)
     para(SANS, 9, bx + 6, my + 25,
          "Every story dated 4 Dec 2026. EXCLUDED: Turkey M5.5 (3 Dec), UN Horn appeal "
          "(2 Dec), Kenya oil, Ghana 5.4%, US\u2013Philippines deal (3 Dec).",
          bw - 12, INK, leading=11)
-    fill(bx, my + 43, bw, 39, PAPER)
-    rect(bx, my + 43, bw, 39, RULE, 1)
-    txt(SANSB, 10, bx + 6, my + 56, "HOW SURE", DARKRED)
-    para(SANS, 9, bx + 6, my + 68,
+    fill(bx, my + 42, bw, 40, PAPER)
+    rect(bx, my + 42, bw, 40, RULE, 1)
+    txt(SANSB, 10, bx + 6, my + 55, "HOW SURE", DARKRED)
+    para(SANS, 9, bx + 6, my + 66,
          "OFFICIAL: KRX \u00b7 BLS \u00b7 RBI \u00b7 FIDE. CONFIRMED: Reuters \u00b7 AP \u00b7 "
          "Yonhap. REPORTED: single wire. CLAIM: one party, unverified.",
          bw - 12, INK, leading=11)
@@ -1173,7 +1201,7 @@ def main():
     txt(SANSB, 10, M, ay + 10, "ALSO ON THIS DAY \u2014 33 MORE STORIES", DARKRED)
     srcs = ("Sources: Reuters \u00b7 AP \u00b7 Yonhap \u00b7 KRX \u00b7 BLS \u00b7 RBI \u00b7 FIDE "
             "\u00b7 KCNA \u00b7 WMO \u00b7 FIBA")
-    txt(SANS, 9, W - M, ay + 11, srcs, SOFT, 'r')
+    txt(SANS, 10, W - M, ay + 11, srcs, SOFT, 'r')
     hline(M, ay + 14, W - 2 * M, DARKRED, 1)
     ly = ay + 22
     colw2 = 320
@@ -1190,9 +1218,7 @@ def main():
         bw2 = tw(SANSB, 10, badge)
         txt(SANSB, 10, tx2, y + 10, badge, DARKRED)
         avail = colw2 - 19 - bw2 - 4 - tw(SANS, 10, src) - 8
-        hh = _trunc(SANS, 10, head, avail)
-        if hh != head:
-            hh = _trunc(SANS, 10, head[:-1], avail) + "\u2026"
+        hh = trunc_ell(SANS, 10, head, avail)
         txt(SANS, 10, tx2 + bw2 + 4, y + 10, hh, INK)
         txt(SANS, 10, x + colw2, y + 10, src, SOFT, 'r')
     out = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
