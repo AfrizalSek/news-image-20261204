@@ -408,28 +408,33 @@ class TTFont:
         sw = w * SS
         sh = h * SS
         cov = bytearray(sw * sh)
+        # Even-odd fill over ALL contours at once: collect every edge first,
+        # then pair crossings globally per scanline. Pairing per contour
+        # filled glyph holes (O/D/P/B/R/A/a/b/d/e/g/o/p/q/0/4/6/8/9/%):
+        # a hole contour's crossings were paired with each other instead
+        # of with the outer contour's, so the hole got painted solid.
+        edges = []
         for poly in polys:
-            edges = []
             n = len(poly)
             for i in range(n):
                 ax, ay = poly[i]
                 bx, by = poly[(i + 1) % n]
                 if ay != by:
                     edges.append((ax, ay, bx, by))
-            for sy in range(sh):
-                yc = y0 + (sy + 0.5) / SS
-                xs = []
-                for (ax, ay, bx, by) in edges:
-                    if (ay <= yc < by) or (by <= yc < ay):
-                        t = (yc - ay) / (by - ay)
-                        xs.append(ax + t * (bx - ax))
-                xs.sort()
-                for k in range(0, len(xs) - 1, 2):
-                    sxa = max(0, int(math.ceil((xs[k] - x0) * SS)))
-                    sxb = min(sw, int(math.floor((xs[k + 1] - x0) * SS)))
-                    base = sy * sw
-                    for sx in range(sxa, sxb):
-                        cov[base + sx] = 1
+        for sy in range(sh):
+            yc = y0 + (sy + 0.5) / SS
+            xs = []
+            for (ax, ay, bx, by) in edges:
+                if (ay <= yc < by) or (by <= yc < ay):
+                    t = (yc - ay) / (by - ay)
+                    xs.append(ax + t * (bx - ax))
+            xs.sort()
+            for k in range(0, len(xs) - 1, 2):
+                sxa = max(0, int(math.ceil((xs[k] - x0) * SS)))
+                sxb = min(sw, int(math.floor((xs[k + 1] - x0) * SS)))
+                base = sy * sw
+                for sx in range(sxa, sxb):
+                    cov[base + sx] = 1
         out = bytearray(w * h)
         for yy in range(h):
             for xx in range(w):
